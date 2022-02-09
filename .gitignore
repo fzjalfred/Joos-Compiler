@@ -1,8 +1,14 @@
 .cache/
 .ivy2/
 .sbt/
+.idea/
 .scala_history_jline3
 main
 project/project/
 project/target/
 target/
+test/assignment_testcases/
+lib/lexer.jar
+src/lexer/Lexer.java
+src/lexer/Lexer.java~
+src/lexer/parser.java

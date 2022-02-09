@@ -1,25 +1,39 @@
-SRCS=target/scala-2.13/CS444Compiler-assembly-0.1.0-SNAPSHOT.jar
+SRCS= $(shell find $(SRC_DIRS) -name *.java)
+LIBS=lib/*.jar
+FLEXS=src/flex/* src/lexer/*
 JAVA_OPT=-Xss10m
-
-# Compiler used
-SBT ?= sbt
 
 #src dir
 SRC_DIRS ?= ./src
 
 
 .PHONY: clean
-all: main
+all: lexer main
 
-$(SRCS) : $(shell find $(SRC_DIRS) -name *.scala)
-	sbt assembly
+lexer	:	$(FLEXS)
+	java -cp ./lib/jflex-1.6.1.jar jflex.Main -d ./src/lexer ./src/flex/joos.flex;
+	java -cp ./lib/java_cup.jar java_cup.Main -destdir ./src/lexer  < ./src/flex/joos.cup;
 
-main: $(SRCS)
+
+main: $(SRCS) $(FLEXS)
+	javac -d ./build -cp ./lib/java_cup.jar  $(SRCS);
+	cd build && jar cvf ../lib/lexer.jar ./ast/*.class ./lexer/*.class;
 	@echo "#!/bin/sh\n\
-java $(JAVA_OPT) -jar $(SRCS) \$$@" > main
-	chmod +x main
+    java -cp ./lib/lexer.jar:./lib/java_cup.jar lexer.Main \$$@" > joosc
+	chmod +x joosc
 
 clean:
-	rm -f main
-	sbt clean
+	rm -f joosc
+	rm -rf build/*
+	rm -f src/lexer/Lexer.java
+	rm -f src/lexer/Lexer.java~
+	rm -f src/lexer/parser.java
+	rm -f src/lexer/sym.java
+	rm -f a1.zip
 
+submitzip:
+	rm -rf build/*
+	rm -f a1.zip
+	git log > a1.log
+	zip -r a1.zip build/ lib/ src/ Makefile test/self_testcases/ a1.log
+	rm a1.log
